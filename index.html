@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RAVASH: LEGACY</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d12;color:#fff;font-family:Tahoma,Arial}#game{display:block;width:100vw;height:100dvh;touch-action:none}#hud{position:fixed;top:12px;right:12px;left:12px;display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 2px 6px #000;font-weight:bold}#hint{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#101820d9;border:1px solid #c33;padding:8px 14px;border-radius:20px;font-size:12px;white-space:nowrap}#pad{position:fixed;bottom:55px;left:18px;display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px 48px;gap:4px}button{border:1px solid #ffffff55;background:#17232dcc;color:white;border-radius:13px;font-size:20px;touch-action:none}#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}#act{position:fixed;bottom:75px;right:22px;width:78px;height:78px;border-radius:50%;background:#8c1717dd;border:2px solid #ff7777;font-size:14px}#start{position:fixed;inset:0;background:linear-gradient(#070a11bb,#070a11ee),radial-gradient(circle at 50% 35%,#792323,#090d12 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px}h1{font-size:clamp(34px,9vw,64px);letter-spacing:3px;color:#ffdddd;text-shadow:0 0 25px #e22;margin:0 0 10px}#start p{max-width:440px;line-height:2;color:#ddd}#play{padding:14px 36px;background:#a21c1c;border:1px solid #ff8888;font-size:18px}
+</style></head>
+<body>
+<canvas id="game"></canvas><div id="hud"><span>RAVASH: LEGACY</span><span id="count">طومارها: 0 / 5</span></div>
+<div id="hint">با دکمه‌ها حرکت کن و طومارها را پیدا کن</div>
+<div id="pad"><button id="up">▲</button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div>
+<button id="act">تعامل</button>
+<div id="start"><h1>RAVASH</h1><h2>LEGACY</h2><p>افسانه از همین‌جا آغاز می‌شود.<br>در جزیره بگرد، پنج طومار باستانی را پیدا کن و راز معبد سرخ را کشف کن.</p><button id="play">شروع ماجراجویی</button></div>
+<script>
+(()=>{const c=document.getElementById('game'),ctx=c.getContext('2d');let W,H,dpr=1;function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const world={w:1800,h:1300},p={x:900,y:650},wolf={x:850,y:680};let keys={},scrolls=[{x:350,y:280},{x:1450,y:300},{x:400,y:1030},{x:1400,y:1000},{x:900,y:180}],got=0,started=false,msg='',msgT=0;
+const trees=[];for(let i=0;i<95;i++){let x=(i*197+83)%world.w,y=(i*311+127)%world.h;if(Math.hypot(x-900,y-650)>170)trees.push({x,y,r:12+(i%13)})}
+function bind(id,k){let b=document.getElementById(id);b.onpointerdown=e=>{e.preventDefault();keys[k]=true};['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))}bind('up','up');bind('down','down');bind('left','left');bind('right','right');addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none'};
+document.getElementById('act').onclick=()=>{let near=scrolls.findIndex(s=>!s.got&&Math.hypot(s.x-p.x,s.y-p.y)<75);if(near>=0){scrolls[near].got=true;got++;document.getElementById('count').textContent='طومارها: '+got+' / 5';msg=got===5?'هر پنج طومار را یافتی؛ دروازه افسانه بیدار شد!':'یک طومار باستانی پیدا کردی!';msgT=180}else{msg='برای برداشتن طومار نزدیکش شو.';msgT=100}};
+function draw(){ctx.clearRect(0,0,W,H);let camX=Math.max(0,Math.min(world.w-W,p.x-W/2)),camY=Math.max(0,Math.min(world.h-H,p.y-H/2));ctx.save();ctx.translate(-camX,-camY);
+ctx.fillStyle='#173c32';ctx.fillRect(0,0,world.w,world.h);
+ctx.fillStyle='#254d3d';for(let x=0;x<world.w;x+=120)for(let y=0;y<world.h;y+=120)ctx.fillRect(x+((y/120)%2)*30,y,75,55);
+ctx.fillStyle='#315b49';ctx.fillRect(760,520,280,260);ctx.fillStyle='#9c8b68';ctx.fillRect(820,570,160,160);
+for(const t of trees){ctx.fillStyle='#503c2b';ctx.fillRect(t.x-4,t.y,8,18);ctx.fillStyle='#0c291f';ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#28513b';ctx.beginPath();ctx.arc(t.x-5,t.y-5,t.r*.65,0,Math.PI*2);ctx.fill()}
+ctx.fillStyle='#aa2020';ctx.beginPath();ctx.arc(900,650,55,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d9b66d';ctx.font='20px Tahoma';ctx.textAlign='center';ctx.fillText('معبد سرخ',900,740);
+for(const s of scrolls)if(!s.got){ctx.fillStyle='#f0d48b';ctx.fillRect(s.x-8,s.y-13,16,26);ctx.strokeStyle='#7d4a20';ctx.strokeRect(s.x-8,s.y-13,16,26);ctx.fillStyle='#fff4c2';ctx.beginPath();ctx.arc(s.x,s.y-18,4,0,Math.PI*2);ctx.fill()}
+ctx.fillStyle='#b8b8b8';ctx.beginPath();ctx.arc(wolf.x,wolf.y,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#25252a';ctx.beginPath();ctx.arc(wolf.x,wolf.y-3,8,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#111';ctx.fillRect(p.x-12,p.y-7,24,25);ctx.fillStyle='#b51e25';ctx.fillRect(p.x-17,p.y-3,34,8);ctx.fillStyle='#e7c99a';ctx.beginPath();ctx.arc(p.x,p.y-17,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#171717';ctx.fillRect(p.x-11,p.y-27,22,6);ctx.fillStyle='#ddd';ctx.fillRect(p.x+12,p.y-10,3,28);ctx.restore();
+let g=ctx.createRadialGradient(W/2,H/2,80,W/2,H/2,Math.max(W,H)*.8);g.addColorStop(0,'#00000000');g.addColorStop(1,'#05070b99');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+if(msgT>0){ctx.fillStyle='#fff';ctx.font='bold 16px Tahoma';ctx.textAlign='center';ctx.fillText(msg,W/2,H*.22);msgT--}}
+function loop(){if(started){let dx=0,dy=0;if(keys.up||keys.w||keys.arrowup)dy--;if(keys.down||keys.s||keys.arrowdown)dy++;if(keys.left||keys.a||keys.arrowleft)dx--;if(keys.right||keys.d||keys.arrowright)dx++;let n=Math.hypot(dx,dy)||1;p.x=Math.max(20,Math.min(world.w-20,p.x+dx/n*3));p.y=Math.max(20,Math.min(world.h-20,p.y+dy/n*3));wolf.x+=(p.x-35-wolf.x)*.06;wolf.y+=(p.y+20-wolf.y)*.06}draw();requestAnimationFrame(loop)}loop();
+})();
+</script></body></html>
